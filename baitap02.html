@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Đăng Ký Đơn Giản</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background: #f2f2f2; }
+  .form-box { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 8px; }
+  input { width: 100%; padding: 10px; margin: 8px 0; }
+  button { width: 100%; padding: 10px; background: blue; color: white; border: none; cursor: pointer; }
+  .error { color: red; font-size: 14px; }
+  .success { color: green; font-size: 16px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="form-box">
+  <h2>Đăng ký</h2>
+
+  <form id="form">
+    <input type="text" id="name" placeholder="Tên" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Mật khẩu" required>
+    <label>
+      <input type="checkbox" id="agree"> Tôi đồng ý điều khoản
+    </label>
+    <div class="error" id="error"></div>
+    <button type="submit">Đăng ký</button>
+  </form>
+
+  <div class="success" id="success"></div>
+</div>
+
+<script>
+  const form = document.getElementById('form');
+  const error = document.getElementById('error');
+  const success = document.getElementById('success');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const pass = document.getElementById('password').value;
+    const agree = document.getElementById('agree').checked;
+
+    
+    const emailOK = email.includes('@') && email.includes('.');
+
+    
+    const passOK = pass.length >= 8 && /[A-Z]/.test(pass) && /[a-z]/.test(pass) && /[0-9]/.test(pass);
+
+    if (!emailOK) {
+      error.textContent = 'Email không hợp lệ!';
+      return;
+    }
+
+    if (!passOK) {
+      error.textContent = 'Mật khẩu phải ≥8 ký tự và có hoa, thường, số!';
+      return;
+    }
+
+    if (!agree) {
+      error.textContent = 'Bạn phải đồng ý điều khoản!';
+      return;
+    }
+
+    error.textContent = '';
+
+   
+    const user = { name, email };
+    localStorage.setItem('user', JSON.stringify(user));
+
+    success.textContent = 'Đăng ký thành công!';
+  });
+</script>
+
+</body>
+</html>

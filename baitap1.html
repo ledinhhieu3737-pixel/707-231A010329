@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Danh sách sản phẩm - Tìm kiếm</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --accent:#2b7cff;
+      --muted:#666;
+    }
+    body{
+      margin:0;
+      font-family:system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:#111;
+      padding:20px;
+    }
+    header{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    h1{ margin:0; font-size:1.2rem; }
+    .search-row{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    input[type="search"]{
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      min-width:200px;
+      outline:none;
+    }
+    button{
+      padding:8px 10px;
+      border-radius:8px;
+      border: none;
+      background:var(--accent);
+      color:white;
+      cursor:pointer;
+    }
+    button.secondary{
+      background:#888;
+      opacity:0.95;
+    }
+    .grid{
+      display:grid;
+      gap:12px;
+      grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    }
+    .card{
+      background:var(--card);
+      border-radius:10px;
+      padding:14px;
+      box-shadow: 0 6px 14px rgba(20,30,60,0.06);
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .thumb{
+      width:64px;
+      height:64px;
+      border-radius:10px;
+      flex:0 0 64px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+      background:linear-gradient(135deg,#f0f6ff,#eef5ff);
+    }
+    .info{
+      flex:1;
+      min-width:0;
+    }
+    .name{
+      font-weight:600;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .price{ color:var(--accent); font-weight:700; margin-top:6px;}
+    .desc{ color:var(--muted); font-size:0.9rem; margin-top:6px;}
+    .no-result{
+      padding:18px;
+      text-align:center;
+      color:#a33;
+      background:#fff6f6;
+      border-radius:8px;
+      border:1px solid #ffd6d6;
+    }
+
+    
+    @media (max-width:420px){
+      header{ gap:10px; }
+      h1{ font-size:1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Danh sách sản phẩm</h1>
+    <div class="search-row">
+      <input id="search" type="search" placeholder="Tìm theo tên sản phẩm..." aria-label="Tìm sản phẩm" />
+      <button id="btnSearch">Tìm</button>
+      <button id="btnClear" class="secondary">Bỏ chọn</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="resultInfo" style="margin-bottom:10px;color:#444;"></div>
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="noResult" class="no-result" style="display:none; margin-top:12px;">
+      Không tìm thấy sản phẩm phù hợp.
+    </div>
+  </main>
+
+  <script>
+   
+    const products = [
+      { id: 1, name: "Tai nghe không dây A1", price: 590000, desc: "Bluetooth, pin 12h", icon: "🎧" },
+      { id: 2, name: "Chuột gaming XPro", price: 420000, desc: "Độ phân giải cao, LED", icon: "🖱️" },
+      { id: 3, name: "Bàn phím cơ K100", price: 1290000, desc: "Switch đỏ, full-size", icon: "⌨️" },
+      { id: 4, name: "Sạc dự phòng 20.000mAh", price: 350000, desc: "Sạc nhanh, 2 cổng", icon: "🔋" },
+      { id: 5, name: "Loa Bluetooth M8", price: 780000, desc: "Âm bass sâu", icon: "🔊" },
+      { id: 6, name: "Ốp lưng iPhone S", price: 190000, desc: "Mềm, chống sốc", icon: "📱" }
+    ];
+
+   
+    products.forEach(p => p._searchName = p.name.toLowerCase());
+
+    const grid = document.getElementById('grid');
+    const noResult = document.getElementById('noResult');
+    const resultInfo = document.getElementById('resultInfo');
+    const input = document.getElementById('search');
+    const btnSearch = document.getElementById('btnSearch');
+    const btnClear = document.getElementById('btnClear');
+
+    function formatPrice(v){
+      return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " ₫";
+    }
+
+   
+    function renderProduct(p){
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.setAttribute('data-id', p.id);
+
+      const th = document.createElement('div');
+      th.className = 'thumb';
+      th.textContent = p.icon || '📦';
+
+      const info = document.createElement('div');
+      info.className = 'info';
+
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = p.name;
+
+      const price = document.createElement('div');
+      price.className = 'price';
+      price.textContent = formatPrice(p.price);
+
+      const desc = document.createElement('div');
+      desc.className = 'desc';
+      desc.textContent = p.desc;
+
+      info.appendChild(name);
+      info.appendChild(price);
+      info.appendChild(desc);
+
+      card.appendChild(th);
+      card.appendChild(info);
+      return card;
+    }
+
+   
+    function showList(list){
+      grid.innerHTML = ''; 
+      if(list.length === 0){
+        noResult.style.display = 'block';
+        resultInfo.textContent = '';
+        return;
+      }
+      noResult.style.display = 'none';
+      resultInfo.textContent = `Hiển thị ${list.length} sản phẩm.`;
+      const frag = document.createDocumentFragment();
+      list.forEach(p => frag.appendChild(renderProduct(p)));
+      grid.appendChild(frag);
+    }
+
+ 
+    function searchProducts(){
+   
+      const raw = input.value || '';
+      const q = raw.trim().toLowerCase();
+
+      
+      if(q === ''){
+        showList(products);
+        return;
+      }
+
+  
+      const found = products.filter(p => p._searchName.includes(q));
+      showList(found);
+    }
+
+   
+    let debounceTimer = null;
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(searchProducts, 180); // 180ms debounce — nhỏ, giữ UI mượt
+    });
+    btnSearch.addEventListener('click', searchProducts);
+    btnClear.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      showList(products);
+    });
+
+    // Hiển thị ban đầu
+    showList(products);
+  </script>
+</body>
+</html>

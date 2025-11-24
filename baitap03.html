@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Countdown 10 Minutes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #timer {
+            font-size: 80px;
+            font-weight: bold;
+            padding: 20px 40px;
+            border: 4px solid white;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        @keyframes blink {
+            0% { color: white; }
+            50% { color: red; }
+            100% { color: white; }
+        }
+
+        .warning {
+            animation: blink 1s infinite;
+        }
+
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        #modalContent {
+            background: white;
+            color: black;
+            padding: 30px 50px;
+            font-size: 30px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="timer">10:00</div>
+
+    <div id="modal">
+        <div id="modalContent">⏰ Hết thời gian!</div>
+    </div>
+
+<script>
+    let duration = 10 * 60; 
+    const timerDisplay = document.getElementById("timer");
+    const modal = document.getElementById("modal");
+
+    const interval = setInterval(() => {
+        duration--;
+
+        let minutes = Math.floor(duration / 60);
+        let seconds = duration % 60;
+
+        timerDisplay.textContent =
+            `${minutes.toString().padStart(2, '0')}:` +
+            `${seconds.toString().padStart(2, '0')}`;
+
+ 
+        if (duration <= 60) {
+            timerDisplay.classList.add("warning");
+        }
+
+      
+        if (duration <= 0) {
+            clearInterval(interval);
+            timerDisplay.textContent = "00:00";
+            modal.style.display = "flex";
+        }
+
+    }, 1000);
+</script>
+
+</body>
+</html>
